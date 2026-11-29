@@ -1,7 +1,7 @@
 # Источники и правила
 | Проект | Лицензия репозитория | Использование |
 | --- | --- | --- |
-| [WPF UI](https://github.com/lepoco/wpfui/tree/4.3.0) | MIT, текст лицензии проверен | Gallery: WPF-UI 4.3.0, Fluent Button |
+| [WPF UI](https://github.com/lepoco/wpfui/tree/4.3.0) | MIT, текст лицензии проверен | Gallery: WPF-UI 4.3.0: Fluent Button, ToggleSwitch, SymbolIcon, ContentDialog и стили стандартных контролов |
 | [HandyControl](https://github.com/HandyOrg/HandyControl) | MIT | Кандидат: дополнительные виджеты |
 | [Material Design in XAML](https://github.com/MaterialDesignInXAML/MaterialDesignInXamlToolkit) | MIT | Кандидат: Material-темы |
 | [IconPacks](https://github.com/MahApps/MahApps.Metro.IconPacks) | MIT | Кандидат: иконки, отдельно проверять лицензии наборов |
