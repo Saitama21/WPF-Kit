@@ -57,7 +57,7 @@ jobs:
           cp "$(find out/Gallery-win-x64 -name THIRD-PARTY-NOTICES.txt)" release/
           cp "$(find out/Gallery-win-x64 -name dependencies.txt)" release/
           (cd release && sha256sum *.exe *.nupkg > SHA256SUMS.txt)
-          tag="v0.1.1-preview.$RUN"
+          tag="v0.2.0-preview.$RUN"
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" release/* --clobber
           else
