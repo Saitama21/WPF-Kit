@@ -16,10 +16,10 @@ public partial class App:Application
         try{
             base.OnStartup(e);ThemeManager.Apply(Resources,Theme.Graphite);
             var panel=new StackPanel{Margin=new Thickness(28)};
-            var heading=new TextBlock{Text="Новое приложение",FontSize=26};heading.SetResourceReference(TextBlock.ForegroundProperty,"Kit.Text");panel.Children.Add(heading);
-            var button=new Button{Content="Начать",Style=(Style)FindResource("Kit.PrimaryButton"),Margin=new Thickness(0,18,0,0)};
+            var heading=new TextBlock{Text="Новое приложение",FontSize=26};heading.SetResourceReference(TextBlock.ForegroundProperty,"Kit.Brush.Text");panel.Children.Add(heading);
+            var button=new Button{Content="Начать",Style=(Style)FindResource("Kit.Style.PrimaryButton"),Margin=new Thickness(0,18,0,0)};
             button.Click+=(_,_)=>heading.Text="Готово";panel.Children.Add(button);
-            var w=new Window{Title="WPF-Kit Starter",Width=430,Height=240,Content=panel,WindowStartupLocation=WindowStartupLocation.CenterScreen};w.SetResourceReference(Window.BackgroundProperty,"Kit.Background");MainWindow=w;w.Show();
+            var w=new Window{Title="WPF-Kit Starter",Width=430,Height=240,Content=panel,WindowStartupLocation=WindowStartupLocation.CenterScreen};w.SetResourceReference(Window.BackgroundProperty,"Kit.Brush.Background");MainWindow=w;w.Show();
             if(smoke)Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,new Action(()=>{try{button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));if(heading.Text!="Готово")throw new Exception("Starter failed");Diagnostics.Append(log,"SMOKE PASS");Shutdown(0);}catch(Exception ex){Fail(ex);}}));
             else ShutdownMode=ShutdownMode.OnMainWindowClose;
         }catch(Exception ex){Fail(ex);}

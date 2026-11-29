@@ -7,7 +7,7 @@ namespace WpfKit.Gallery;
 public partial class MainWindow : Window
 {
     public MainWindow(){InitializeComponent();Themes.SelectedIndex=0;MaxHeight=SystemParameters.WorkArea.Height;Height=Math.Min(Height,MaxHeight);}
-    private void ThemeChanged(object sender,SelectionChangedEventArgs e){if(Themes.SelectedIndex>=0)ThemeManager.Apply(Application.Current.Resources,(Theme)Themes.SelectedIndex);}
+    private void ThemeChanged(object sender,SelectionChangedEventArgs e){if(Themes is not null && Themes.SelectedIndex>=0)ThemeManager.Apply(Application.Current.Resources,(Theme)Themes.SelectedIndex);}
     private void Navigate(object sender,RoutedEventArgs e)
     {
         int page=int.Parse((string)((Button)sender).Tag);
@@ -20,7 +20,7 @@ public partial class MainWindow : Window
     private void FluentClick(object sender,RoutedEventArgs e)=>FluentStatus.Text="WPF UI: кнопка работает";
     internal void Smoke()
     {
-        for(int i=0;i<4;i++){Themes.SelectedIndex=i;UpdateLayout();if(Application.Current.Resources["Kit.Accent"] is not SolidColorBrush)throw new Exception("Theme failed");}
+        for(int i=0;i<4;i++){Themes.SelectedIndex=i;UpdateLayout();if(Application.Current.Resources["Kit.Brush.Accent"] is not SolidColorBrush)throw new Exception("Theme failed");}
         Progress.Value=100;UpdateLayout();
         if(RingMeter.Value!=100||RingMeter.Filled!=32)throw new Exception("Binding failed");
         FluentButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
