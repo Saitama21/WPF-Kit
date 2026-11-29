@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF><PackageId>WpfKit.Core</PackageId><Authors>Saitama21</Authors><Description>Reusable WPF controls, themes and desktop utilities.</Description><RepositoryUrl>https://github.com/Saitama21/WPF-Kit</RepositoryUrl><IsPackable>true</IsPackable></PropertyGroup></Project>

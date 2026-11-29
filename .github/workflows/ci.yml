@@ -1,0 +1,65 @@
+name: WPF-Kit CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gallery:
+    uses: ./.github/workflows/windows-build.yml
+    with:
+      project: src/WpfKit.Gallery
+      executable: WpfKit.Gallery.exe
+      artifact: Gallery-win-x64
+      prepare_icon: true
+  starter:
+    uses: ./.github/workflows/windows-build.yml
+    with:
+      project: src/WpfKit.Starter
+      executable: WpfKit.Starter.exe
+      artifact: Starter-win-x64
+  package:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet pack src/WpfKit.Core -c Release -o artifacts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Core-package
+          path: artifacts/*.nupkg
+          if-no-files-found: error
+  release:
+    needs: [gallery,starter,package]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+      - name: Create preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.run_number }}
+          SHA: ${{ github.sha }}
+        run: |
+          mkdir release
+          cp "$(find out/Gallery-win-x64 -name WpfKit.Gallery.exe)" release/
+          cp "$(find out/Starter-win-x64 -name WpfKit.Starter.exe)" release/
+          cp out/Core-package/*.nupkg release/
+          cp "$(find out/Gallery-win-x64 -name THIRD-PARTY-NOTICES.txt)" release/
+          cp "$(find out/Gallery-win-x64 -name dependencies.txt)" release/
+          (cd release && sha256sum *.exe *.nupkg > SHA256SUMS.txt)
+          tag="v0.1.0-preview.$RUN"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" release/* --clobber
+          else
+            gh release create "$tag" release/* --target "$SHA" --prerelease --title "WPF-Kit $tag" --notes "Gallery and Starter smoke tests passed. Manual Windows 10 visual review pending. Unsigned EXE."
+          fi

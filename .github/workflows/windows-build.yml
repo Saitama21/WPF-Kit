@@ -1,0 +1,64 @@
+name: Windows build
+on:
+  workflow_call:
+    inputs:
+      project:
+        required: true
+        type: string
+      executable:
+        required: true
+        type: string
+      artifact:
+        required: true
+        type: string
+      prepare_icon:
+        default: false
+        type: boolean
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Prepare icon
+        if: inputs.prepare_icon
+        shell: powershell
+        run: ./scripts/New-Icon.ps1
+      - name: Regression tests
+        run: dotnet run --project tests/WpfKit.Tests -c Release
+      - name: Publish
+        env:
+          PROJECT: ${{ inputs.project }}
+        run: dotnet publish "$env:PROJECT" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -o artifacts/exe
+      - name: Real EXE smoke test
+        env:
+          EXE: ${{ inputs.executable }}
+        shell: pwsh
+        run: |
+          $log=Join-Path ([IO.Path]::GetTempPath()) ([IO.Path]::GetFileNameWithoutExtension($env:EXE)+'-smoke.log')
+          Remove-Item $log -ErrorAction SilentlyContinue
+          $p=Start-Process -FilePath (Resolve-Path "artifacts/exe/$env:EXE").Path -ArgumentList '--smoke-test' -PassThru
+          if(!$p.WaitForExit(90000)){Stop-Process -Id $p.Id -Force;throw 'Startup timeout'}
+          if(Test-Path $log){Get-Content $log}
+          if($p.ExitCode -ne 0 -or !(Test-Path $log) -or !(Select-String -Path $log -SimpleMatch 'SMOKE PASS' -Quiet)){throw "Smoke test failed: $($p.ExitCode)"}
+      - name: Dependency inventory
+        env:
+          PROJECT: ${{ inputs.project }}
+        shell: pwsh
+        run: |
+          dotnet list "$env:PROJECT" package --include-transitive | Out-File artifacts/dependencies.txt
+          if($LASTEXITCODE -ne 0){throw 'Dependency inventory failed'}
+          Copy-Item THIRD-PARTY-NOTICES.txt artifacts/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact }}
+          path: |
+            artifacts/exe/${{ inputs.executable }}
+            artifacts/dependencies.txt
+            artifacts/THIRD-PARTY-NOTICES.txt
+          if-no-files-found: error
